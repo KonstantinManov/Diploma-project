@@ -1,0 +1,13 @@
+{
+  "name": "codearena",
+  "version": "1.0.0",
+  "description": "Platform for hackathons and coding competitions",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "better-sqlite3": "^11.7.0"
+  }
+}
