@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>CodeArena</title>
+  <style>
+    body { font-family: Arial; max-width: 900px; margin: 30px auto; }
+    input, textarea, button { margin: 5px 0; padding: 8px; }
+    input, textarea { width: 100%; }
+    button { cursor: pointer; }
+    article { border: 1px solid #ccc; padding: 15px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h1>CodeArena</h1>
+  <p>Платформа за хакатони и състезания по програмиране.</p>
+
+  <h2>Създаване на събитие</h2>
+  <form id="eventForm">
+    <input id="name" placeholder="Име на събитието" required>
+    <textarea id="description" placeholder="Описание"></textarea>
+    <input id="start_date" type="datetime-local" required>
+    <input id="end_date" type="datetime-local" required>
+    <button>Създай събитие</button>
+  </form>
+
+  <h2>Събития</h2>
+  <section id="events"></section>
+
+  <script>
+    async function loadEvents() {
+      const response = await fetch("/api/events");
+      const events = await response.json();
+
+      document.querySelector("#events").innerHTML = events.map(event => `
+        <article>
+          <h3>${event.name}</h3>
+          <p>${event.description}</p>
+          <p>${event.start_date} – ${event.end_date}</p>
+          <button onclick="deleteEvent(${event.id})">Изтрий</button>
+        </article>
+      `).join("");
+    }
+
+    document.querySelector("#eventForm").onsubmit = async event => {
+      event.preventDefault();
+
+      await fetch("/api/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.value,
+          description: description.value,
+          start_date: start_date.value,
+          end_date: end_date.value
+        })
+      });
+
+      event.target.reset();
+      loadEvents();
+    };
+
+    async function deleteEvent(id) {
+      await fetch(`/api/events/${id}`, { method: "DELETE" });
+      loadEvents();
+    }
+
+    loadEvents();
+  </script>
+</body>
+</html>
